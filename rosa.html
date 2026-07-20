@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para una personita especial 🌹</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b090a; 
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            padding: 20px 10px;
+        }
+
+        /* Contenedor flexible para adaptarse a cualquier pantalla */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-height: 60vh;
+        }
+
+        canvas {
+            background: transparent;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .romantic-message {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(24px, 5vw, 34px); /* Tamaño de fuente responsivo */
+            color: #f5f3f4;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 2.5s ease-in-out;
+            padding: 10px 20px;
+            text-shadow: 0 0 15px rgba(224, 12, 47, 0.6);
+            z-index: 10;
+            margin-bottom: auto;
+        }
+
+        .romantic-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .romantic-message span {
+            color: #e00c2f;
+            font-weight: 700;
+        }
+
+        .glow {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(224, 12, 47, 0.08) 0%, rgba(0,0,0,0) 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow"></div>
+    
+    <div class="canvas-container">
+        <canvas id="roseCanvas" width="600" height="600"></canvas>
+    </div>
+
+    <div class="romantic-message" id="message">
+        Programé esta rosa para ti porque, al igual que el código,<br>
+        mi amor por ti se construye <span>línea por línea, todos los días.</span> 🌹
+    </div>
+
+    <script>
+    const canvas = document.getElementById('roseCanvas');
+    const ctx = canvas.getContext('2d');
+    const message = document.getElementById('message');
+
+    let t = 0;
+    const speed = 0.03; 
+    const maxT = Math.PI * 22; 
+
+    // Desplazamos el origen al centro para la rosa
+    ctx.translate(canvas.width / 2, canvas.height / 2 - 40);
+
+    // Dibujo principal de la rosa
+    function drawLayer() {
+        if (t < maxT) {
+            for (let i = 0; i < 25; i++) {
+                if (t >= maxT) break;
+
+                let r = 190 * Math.sin(1.2 * t) * Math.sin(1.2 * t);
+                let x = r * Math.cos(t) * (1 - 0.2 * Math.sin(5 * t));
+                let y = r * Math.sin(t) * (1 - 0.2 * Math.sin(5 * t)) - (t * 0.9);
+
+                let red = Math.floor(210 + Math.sin(t) * 45);
+                let green = Math.floor(10 + Math.cos(t) * 15);
+                let blue = Math.floor(40 + Math.sin(t) * 15);
+
+                ctx.beginPath();
+                ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, 0.12)`;
+                ctx.fill();
+
+                t += speed;
+            }
+            requestAnimationFrame(drawLayer);
+        } else {
+            animateStem(0);
+        }
+    }
+
+    // Animación del tallo creciendo
+    function animateStem(progress) {
+        if (progress <= 1) {
+            ctx.save();
+            ctx.lineWidth = 4.5;
+            ctx.strokeStyle = '#2d6a4f';
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#1b4332';
+
+            ctx.beginPath();
+            ctx.moveTo(0, 40);
+            
+            let currentX = 0 + (30 * progress);
+            let currentY = 40 + (110 * progress);
+            let endX = 0 + (-10 * progress);
+            let endY = 40 + (220 * progress);
+
+            ctx.quadraticCurveTo(currentX, currentY, endX, endY);
+            ctx.stroke();
+            ctx.restore();
+
+            requestAnimationFrame(() => animateStem(progress + 0.02));
+        } else {
+            animateLeaf(0);
+        }
+    }
+
+    // Animación de la hoja brotando
+    function animateLeaf(progress) {
+        if (progress <= 1) {
+            ctx.save();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#2d6a4f';
+            ctx.fillStyle = `rgba(64, 145, 108, ${progress})`; 
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = '#1b4332';
+
+            ctx.beginPath();
+            ctx.moveTo(10, 120);
+            ctx.quadraticCurveTo(10 + (60 * progress), 120 - (20 * progress), 10 + (40 * progress), 120 + (30 * progress));
+            ctx.quadraticCurveTo(10 + (5 * progress), 120 + (40 * progress), 10, 120);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            requestAnimationFrame(() => animateLeaf(progress + 0.05));
+        } else {
+            setTimeout(() => {
+                message.classList.add('show');
+            }, 300);
+        }
+    }
+
+    // Iniciar 
+    setTimeout(() => {
+        drawLayer();
+    }, 800);
+</script>
+</body>
+</html>
